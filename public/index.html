@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17232c">
+<title>وردګ نړیوال لیکوال</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at top,#244d46 0%,#142c2b 48%,#101b25 100%);color:#f5fff9;font-family:Tahoma,Arial,sans-serif;min-height:100vh;direction:rtl}
+header{text-align:center;padding:35px 15px 28px;background:linear-gradient(135deg,#ffffff12,#ffffff06);backdrop-filter:blur(18px);border-bottom:1px solid #ffffff20;box-shadow:0 8px 30px #00000018}
+h1{color:#c6f5d9;font-size:clamp(23px,5vw,31px);margin:8px 0 12px;font-weight:800;letter-spacing:.2px}
+header p{color:#d5e8df;margin:8px 0;line-height:1.9}
+main{width:min(100% - 24px,780px);margin:24px auto;padding:0 0 25px}
+input{width:100%;padding:16px 18px;border-radius:17px;border:1px solid #b9e6d055;background:#ffffff13;color:#fff;font-size:16px;font-family:inherit;outline:none;transition:.2s}
+input:focus{border-color:#9be2bd;box-shadow:0 0 0 4px #9be2bd20}
+input::placeholder{color:#d2e3dc}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:17px 2px 20px;scrollbar-width:thin;scrollbar-color:#80c9a5 transparent}
+.categories button,.action{white-space:nowrap;padding:11px 16px;border-radius:14px;border:1px solid #c5f0d044;background:#ffffff12;color:#f4fff8;font-size:14px;font-family:inherit;font-weight:700;cursor:pointer;transition:transform .18s,background .18s,border-color .18s}
+.categories button:active,.action:active{transform:scale(.97)}
+.categories button.active{background:linear-gradient(135deg,#27865d,#176344);border-color:#a6e9c2;box-shadow:0 5px 16px #0b130f45}
+.card{margin:16px 0;padding:23px 22px;border-radius:21px;background:linear-gradient(145deg,#fffefa,#f0f7f2);color:#243b32;border:1px solid #ffffff;box-shadow:0 8px 25px #00000024;line-height:2.15;font-size:18px;font-weight:500;white-space:pre-line;overflow-wrap:anywhere;text-align:right}
+.post-number{font-size:13px;font-weight:800;color:#287a55;margin-bottom:13px;padding-bottom:9px;border-bottom:1px solid #dcebe1;text-align:right}
+.author{color:#287a55;margin-top:16px;padding-top:10px;border-top:1px solid #e0ebe4;font-size:13px;font-weight:700}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px;padding-top:13px;border-top:1px solid #dcebe1}
+.action{margin-top:0;background:#e4f3e9;color:#205d40;border:1px solid #c5e5d1;padding:11px 16px;border-radius:13px;font-size:14px;font-weight:800;box-shadow:0 2px 6px #173c2810}
+.action:first-child{background:#287a55;color:#fff;border-color:#287a55}
+.action:first-child:hover{background:#216747}
+.action:hover{background:#d2ebdc;transform:translateY(-1px)}
+.action:focus-visible{outline:3px solid #e6b94c;outline-offset:3px}
+.post-number{display:inline-flex;align-items:center;background:#e4f3e9;border:1px solid #c5e5d1;border-radius:20px;padding:5px 13px;margin-bottom:15px;color:#287a55;font-size:13px;font-weight:800}
+.empty{text-align:center;padding:35px 18px;color:#e0eee6;background:#ffffff10;border:1px dashed #ffffff45;border-radius:18px;line-height:2}
+footer{text-align:center;padding:28px 16px;color:#d8e8df;line-height:2;border-top:1px solid #ffffff20}
+a{color:#a8e8c2;text-decoration:none}
+a:hover{text-decoration:underline}
+button:focus-visible,a:focus-visible{outline:3px solid #b5f0ce;outline-offset:3px}
+@media(max-width:480px){header{padding:27px 12px 22px}main{width:calc(100% - 20px);margin:17px auto}.card{padding:19px 16px;border-radius:18px;font-size:17px;line-height:2.1}.categories{gap:8px}.categories button{padding:10px 13px;font-size:13px}}
+
+/* د بشپړ لوستلو کړکۍ */
+.reading-modal[hidden]{display:none}
+.reading-modal{position:fixed;inset:0;z-index:9999;background:#07130edb;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px}
+.reading-panel{width:min(100%,680px);max-height:90vh;overflow-y:auto;background:#fffefa;color:#243b32;border-radius:24px;padding:24px 20px;box-shadow:0 20px 70px #0009}
+.reading-title{font-size:21px;color:#287a55;margin:0 0 18px}
+.reading-text{font-size:19px;line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere;text-align:right}
+.reading-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;border-top:1px solid #dcebe1;padding-top:14px}
+.reading-actions button{border:0;border-radius:13px;padding:12px 17px;font-family:inherit;font-size:15px;font-weight:bold;background:#287a55;color:white;cursor:pointer}
+.reading-actions button.secondary{background:#e4f3e9;color:#205d40}
+@media(max-width:480px){.reading-modal{padding:9px}.reading-panel{padding:20px 15px;border-radius:19px;max-height:94vh}.reading-text{font-size:18px;line-height:2.15}}
+
+</style>
+</head>
+<body>
+<header>
+<h1>وردګ نړیوال لیکوال ❤️</h1>
+<p>د زړونو خبرې، دعاګانې او ښکلي احساسات</p>
+<a href="/education.html" style="display:inline-block;margin:10px;padding:12px 22px;border-radius:14px;background:#237b58;color:white;text-decoration:none;font-weight:bold">📚 تعلیمي مرکز ته ننوتل</a>
+</header>
+<main>
+<input id="search" placeholder="🔍 خپله خوښه لیکنه ولټوئ..." oninput="show()">
+<div class="categories" id="categories"></div>
+<div id="posts"></div>
+</main>
+
+
+<div id="readingModal" class="reading-modal" hidden onclick="if(event.target===this)closeRead()" role="dialog" aria-modal="true" aria-labelledby="readingTitle">
+  <section class="reading-panel">
+    <h2 id="readingTitle" class="reading-title">📖 بشپړ لوستل</h2>
+    <div id="readingText" class="reading-text"></div>
+    <div class="reading-actions">
+      <button onclick="copyRead()">📋 لیکنه کاپي کړه</button>
+      <button class="secondary" onclick="closeRead()">بېرته ستنېدل ↩️</button>
+    </div>
+  </section>
+</div>
+
+<footer>
+<section class="contact-box" style="margin:20px auto;padding:22px;border:1px solid #ffffff35;border-radius:22px;background:#ffffff12;max-width:620px">
+<h2 style="color:#b8f5d4">📩 د اړیکو او تخنیکي ملاتړ مرکز</h2>
+<p>ګرانو کاروونکو! که په اپلېکېشن کې کومه ستونزه، تېروتنه یا نیمګړتیا ووینئ، یا کوم وړاندیز ولرئ، له موږ سره اړیکه ونیسئ.</p>
+<p>🛠️ د لیکنو، لټون، کاپي کولو، خوښو او تعلیمي برخې ستونزې موږ ته راپور کړئ.</p>
+<p>📘 <a href="https://www.facebook.com/PatangSahib" target="_blank" rel="noopener noreferrer">زموږ فېسبوک پاڼه</a></p>
+<p>📘 <a href="https://www.facebook.com/profile.php?id=61594992701294" target="_blank" rel="noopener noreferrer">زموږ فېسبوک پروفایل</a></p>
+<p>💬 <a href="https://wa.me/9809381535221" target="_blank" rel="noopener noreferrer">مستقیم WhatsApp پیغام</a></p>
+<p>📞 <a href="tel:+9809381535221">د اړیکې شمېره: +9809381535221</a></p>
+<p>🎵 <a href="https://vm.tiktok.com/ZS9aNLh4FWX54-HShlr/" target="_blank" rel="noopener noreferrer">زموږ TikTok اکاونټ</a></p>
+<p>📢 <a href="https://whatsapp.com/channel/0029Vb9y2ekHltY8v0ah1s10" target="_blank" rel="noopener noreferrer">زموږ WhatsApp چینل</a></p>
+<p>🔐 د خپل حساب پاسورډ او د تایید کوډ له هېچا سره مه شریکوئ.</p>
+<p>ستاسو نظرونه او وړاندیزونه زموږ د پرمختګ لپاره ارزښت لري. ❤️</p>
+<p><strong>وردګ نړیوال لیکوال 🇦🇫</strong></p>
+</section>
+<p>جوړونکی: پتنګ وردګ ✍️</p>
+<p>© وردګ نړیوال لیکوال</p>
+</footer>
+
+<script>
+let categories=["ټولې لیکنې"];
+let selected="ټولې لیکنې";
+let posts=[];
+fetch("/data/posts.json")
+.then(r=>{if(!r.ok)throw Error("د لیکنو فایل ونه موندل شو");return r.json()})
+.then(data=>{posts=data;categories=["ټولې لیکنې",...new Set(posts.map(p=>p.category).filter(Boolean))];makeCategories();show()})
+.catch(e=>{console.error(e);document.getElementById("posts").textContent="د لیکنو په لوستلو کې ستونزه رامنځته شوه."});
+let favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
+function makeCategories(){
+const counts = {};
+posts.forEach(p => {
+  counts[p.category] = (counts[p.category] || 0) + 1;
+});
+document.getElementById("categories").innerHTML=categories.map(c=>{
+const count = c === "ټولې لیکنې" ? posts.length : (counts[c] || 0);
+return `<button class="${selected===c?'active':''}" onclick="choose('${c}')">${c} (${count})</button>`;
+}).join("")+
+`<button class="${selected==='⭐ خوښې'?'active':''}" onclick="choose('⭐ خوښې')">⭐ خوښې (${favorites.length})</button>`;
+}
+
+let currentReadIndex = -1;
+function openRead(i){
+  if(!posts[i]) return;
+  currentReadIndex = i;
+  document.getElementById("readingText").textContent = posts[i].text;
+  document.getElementById("readingModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeRead(){
+  document.getElementById("readingModal").hidden = true;
+  document.body.style.overflow = "";
+  currentReadIndex = -1;
+}
+function copyRead(){
+  if(currentReadIndex >= 0) copyPost(currentReadIndex);
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && !document.getElementById("readingModal").hidden) closeRead();
+});
+
+function choose(c){selected=c;makeCategories();show()}
+function show(){
+const q=document.getElementById("search").value.trim();
+let list=posts.filter(p=>(selected==="ټولې لیکنې"||p.category===selected||selected==="⭐ خوښې"&&favorites.includes(p.text))&&p.text.includes(q));
+if(selected==="⭐ خوښې")list=posts.filter(p=>favorites.includes(p.text)&&p.text.includes(q));
+document.getElementById("posts").innerHTML=list.length?list.map((p,i)=>`<article class="card"><div class="post-number">شمېره: ${i+1}</div>${p.text}<div class="author">لیکوال ✍️ پتنګ وردګ</div><div class="actions"><button class="action" onclick="openRead(${posts.indexOf(p)})">📖 بشپړ لوستل</button><button class="action" onclick="copyPost(${posts.indexOf(p)})">📋 کاپي</button><button class="action" onclick="savePost(${posts.indexOf(p)})">${favorites.includes(p.text)?"⭐ له خوښو لرې کړه":"☆ خوښې ته اضافه کړه"}</button></div></article>`).join(""):'<div class="empty">دلته تراوسه لیکنه نشته ❤️</div>';
+}
+async function copyPost(i){
+const text = posts[i].text + "\nلیکوال ✍️ پتنګ وردګ";
+try {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      alert("لیکـنه په بریالیتوب کاپي شوه ❤️");
+      return;
+    } catch (error) {
+      console.warn("Clipboard API ناکامه شوه؛ بدیله لاره ازمویل کېږي.");
+    }
+  }
+
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.left = "-9999px";
+  document.body.appendChild(area);
+  area.focus();
+  area.select();
+  area.setSelectionRange(0, area.value.length);
+  const copied = document.execCommand("copy");
+  area.remove();
+
+  if (!copied) throw new Error("Copy failed");
+  alert("لیکـنه په بریالیتوب کاپي شوه ❤️");
+} catch (error) {
+  alert("کاپي ونه شوه؛ مهرباني وکړئ بیا هڅه وکړئ.");
+}
+}
+function savePost(i){
+const p=posts[i].text;
+favorites=favorites.includes(p)?favorites.filter(x=>x!==p):[...favorites,p];
+localStorage.setItem("favorites",JSON.stringify(favorites));
+show();makeCategories();
+}
+makeCategories();show();
+</script>
+</body>
+</html>

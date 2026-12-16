@@ -1,0 +1,16 @@
+node_modules/
+backups/
+*.log
+.env
+.env.*
+__pycache__/
+*.pyc
+.education-check.js
+.design-check.js
+.index-check.js
+.category-check.js
+*.before-*
+history-200-review.json
+*.backup*
+*.bak
+data/check.js

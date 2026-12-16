@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17232c">
+<title>تعلیمي مرکز | وردګ نړیوال لیکوال</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#101923,#263e4a);color:#fff;font-family:Tahoma,Arial;line-height:2}
+header{text-align:center;padding:25px 12px;background:#ffffff12;border-bottom:1px solid #ffffff25}
+h1,h2,h3{color:#b8f5d4}
+header h1{margin:5px}
+main{max-width:850px;margin:auto;padding:16px}
+a,button{color:white}
+.back,.lesson-button,.grade-button{display:inline-block;padding:11px 16px;margin:6px 3px;border:1px solid #ffffff35;border-radius:13px;background:#ffffff18;text-decoration:none}
+button{font-family:inherit}
+.grade-button,.lesson-button{cursor:pointer;font-size:15px}
+.grade-button{min-width:125px}
+.grade-button.active,.lesson-button.active{background:#237b58;border-color:#65d6a0}
+.card{margin-top:15px;padding:20px;border-radius:18px;background:#ffffff18;border:1px solid #ffffff30}
+#message{color:#ffd6a0}
+#gradeList{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+#lessons{display:flex;flex-wrap:wrap;gap:5px}
+input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #aaa;font-size:16px;font-family:inherit}
+.feedback{font-weight:bold}
+@media(max-width:480px){main{padding:10px}.card{padding:14px}.grade-button{width:100%}}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 تعلیمي مرکز</h1>
+<p>وردګ نړیوال لیکوال ✍️</p>
+<a class="back" href="/">اصلي پاڼې ته بېرته تلل</a>
+</header>
+<main>
+<section class="card">
+<h2>🎓 خپل ټولګی وټاکئ</h2>
+<p>له لومړي تر دولسم ټولګي پورې خپل ټولګی وټاکئ.</p>
+<div id="gradeList"></div>
+</section>
+<section class="card" id="subjectCard" hidden>
+<h2 id="gradeTitle"></h2>
+<p>📘 مضمون: پښتو</p>
+<div id="lessons">درسونه لوډ کېږي...</div>
+</section>
+<section id="detail" class="card" hidden></section>
+<p id="message" role="status"></p>
+</main>
+<script>
+let lessons=[];
+let selectedGrade=0;
+
+function makeButton(text,className,handler){
+ const b=document.createElement("button");
+ b.type="button";
+ b.className=className;
+ b.textContent=text;
+ b.onclick=handler;
+ return b;
+}
+
+function buildGrades(){
+ const box=document.getElementById("gradeList");
+ for(let grade=1;grade<=12;grade++){
+  const name=["لومړی","دویم","درېیم","څلورم","پنځم","شپږم","اووم","اتم","نهم","لسم","یوولسم","دولسم"][grade-1];
+  box.appendChild(makeButton("🎓 "+name+" ټولګی","grade-button",()=>loadLessons(grade)));
+ }
+}
+
+async function loadLessons(grade){
+ selectedGrade=grade;
+ lessons=[];
+ const name=["لومړی","دویم","درېیم","څلورم","پنځم","شپږم","اووم","اتم","نهم","لسم","یوولسم","دولسم"][grade-1];
+ const card=document.getElementById("subjectCard");
+ const box=document.getElementById("lessons");
+ const detail=document.getElementById("detail");
+ const message=document.getElementById("message");
+
+ card.hidden=false;
+ detail.hidden=true;
+ message.textContent="";
+ document.getElementById("gradeTitle").textContent="🎓 "+name+" ټولګی";
+ box.textContent="درسونه لوډ کېږي...";
+
+ document.querySelectorAll(".grade-button").forEach((b,i)=>b.classList.toggle("active",i===grade-1));
+
+ try{
+  const response=await fetch("/lessons/grade"+grade+"-pashto.json");
+  if(!response.ok)throw Error("د درسونو فایل ونه موندل شو");
+  const data=await response.json();
+  if(selectedGrade!==grade)return;
+  if(!Array.isArray(data))throw Error("د درسونو فایل ناسم جوړښت لري");
+  lessons=data;
+  box.replaceChildren();
+
+  if(!lessons.length){
+   box.textContent="📚 د دې ټولګي درسونه لا تر اوسه نه دي اضافه شوي. ژر به بشپړ شي.";
+   return;
+  }
+
+  lessons.forEach((lesson,index)=>{
+   box.appendChild(makeButton("درس "+lesson.lesson+": "+lesson.title,"lesson-button",()=>showLesson(index)));
+  });
+  showLesson(0);
+ }catch(error){
+  box.textContent="د درسونو په لوستلو کې ستونزه ده.";
+  message.textContent=error.message;
+ }
+}
+
+function showLesson(index){
+ const l=lessons[index];
+ if(!l)return;
+ const detail=document.getElementById("detail");
+ detail.hidden=false;
+ detail.replaceChildren();
+
+ document.querySelectorAll(".lesson-button").forEach((b,i)=>b.classList.toggle("active",i===index));
+
+ function heading(text){
+  const h=document.createElement("h3");
+  h.textContent=text;
+  detail.appendChild(h);
+ }
+ function paragraph(text){
+  const p=document.createElement("p");
+  p.textContent=text||"";
+  detail.appendChild(p);
+ }
+
+ const title=document.createElement("h2");
+ title.textContent="📘 "+l.title;
+ detail.appendChild(title);
+
+ if(l.introduction){heading("🎙️ د استاد پېژندنه");paragraph(l.introduction);}
+ heading("🎯 د درس موخه");paragraph(l.objective);
+ heading("📖 د درس تشریح");paragraph(l.explanation);
+
+ heading("✍️ بېلګې");
+ (l.examples||[]).forEach(item=>{
+  const example=document.createElement("div");
+  example.className="card";
+  if(typeof item==="string")example.textContent=item;
+  else example.textContent=[item.letter+" — "+item.name,"کلمه: "+item.word,"معنا: "+item.meaning].join("\n");
+  detail.appendChild(example);
+ });
+
+ heading("📝 تمرین");paragraph(l.practice);
+ heading("🏠 کورنۍ دنده");paragraph(l.homework);
+ heading("💡 د کورنۍ دندې حل");paragraph(l.solution);
+
+ const quizTitle=document.createElement("h3");
+ quizTitle.textContent="🧠 د درس ازموینه";
+ detail.appendChild(quizTitle);
+
+ const questions=l.quiz||[];
+ const form=document.createElement("div");
+ const inputs=[];
+
+ questions.forEach((q,i)=>{
+  const box=document.createElement("div");
+  box.className="card";
+  const label=document.createElement("p");
+  label.textContent=(i+1)+". "+q.question+" ("+(q.points||2)+" نمرې)";
+  box.appendChild(label);
+  const input=document.createElement("input");
+  input.type="text";
+  input.placeholder="خپل ځواب دلته ولیکئ";
+  box.appendChild(input);
+  inputs.push(input);
+  form.appendChild(box);
+ });
+
+ const result=document.createElement("div");
+ result.className="card";
+ result.hidden=true;
+ const submit=makeButton("✅ ازموینه وسپارئ","lesson-button active",()=>{
+  let score=0;
+  form.querySelectorAll(".feedback").forEach(x=>x.remove());
+  questions.forEach((q,i)=>{
+   const normalize=value=>String(value||"").normalize("NFC").replace(/[.،؟!؛:]/g,"").replace(/\s+/g," ").trim();
+   const correct=normalize(inputs[i].value)!=="" && normalize(inputs[i].value)===normalize(q.answer);
+   if(correct)score+=(q.points||2);
+   const feedback=document.createElement("p");
+   feedback.className="feedback";
+   feedback.textContent=correct?"✅ سم ځواب":"❌ سم ځواب: "+(q.answer||"");
+   feedback.style.color=correct?"#8ff0b2":"#ffd6a0";
+   inputs[i].parentElement.appendChild(feedback);
+  });
+  const maximum=questions.reduce((a,q)=>a+(q.points||2),0);
+  result.hidden=false;
+  result.textContent="ستاسو نمرې: "+score+" له "+(l.total_points||maximum)+" څخه.";
+  inputs.forEach(x=>x.disabled=true);
+  submit.disabled=true;
+ });
+ form.appendChild(submit);
+ form.appendChild(result);
+ detail.appendChild(form);
+}
+
+buildGrades();
+loadLessons(1);
+</script>
+</body>
+</html>
