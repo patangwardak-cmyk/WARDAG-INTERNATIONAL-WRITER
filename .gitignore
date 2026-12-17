@@ -14,3 +14,8 @@ history-200-review.json
 *.backup*
 *.bak
 data/check.js
+
+# Android build files
+android/.gradle/
+android/local.properties
+android/**/build/

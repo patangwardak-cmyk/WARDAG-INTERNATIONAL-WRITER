@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173d32">
+<title>تعلیم اسلام | وردګ نړیوال لیکوال</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:linear-gradient(145deg,#102a25,#1d4939);color:#fff;font-family:Tahoma,Arial,sans-serif;line-height:2}
+main{max-width:800px;margin:auto}
+header{text-align:center;padding:22px 10px}
+h1{color:#bdf0ce}
+.back{display:inline-block;padding:9px 15px;background:#287a55;border-radius:12px;color:white;text-decoration:none}
+.lesson{background:#ffffff12;border:1px solid #ffffff30;border-radius:16px;padding:16px;margin:14px 0}
+.lesson summary{color:#c4f2d3;font-size:18px;font-weight:bold;cursor:pointer}
+.lesson-content{padding:12px 4px}
+.lesson-content h3{color:#bdf0ce}
+.lesson-content p{white-space:pre-line}
+.lesson-content li{margin:7px 0}
+.notice{background:#ffffff12;border-radius:12px;padding:12px}
+footer{text-align:center;margin-top:30px;color:#c4f2d3}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>🕌 تعلیم اسلام</h1>
+<p>د اسلام د بنسټیزو زده‌کړو مرکز</p>
+<p>د پتنګ استاد تر لارښوونې لاندې</p>
+</header>
+<a class="back" href="/">↩️ اصلي پاڼې ته ستنېدل</a>
+<div id="status" class="notice">درسونه چمتو کېږي...</div>
+<section id="lessons"></section>
+<footer>
+<p>وردګ نړیوال لیکوال 🇦🇫</p>
+<p>لیکوال ✍️ پتنګ وردګ</p>
+</footer>
+</main>
+<script>
+async function loadLessons(){
+ const status=document.getElementById('status');
+ const list=document.getElementById('lessons');
+ try{
+  const response=await fetch('/data/islamic-lessons.json',{cache:'no-store'});
+  if(!response.ok) throw new Error('د درسونو فایل ونه موندل شو');
+  const data=await response.json();
+  if(!Array.isArray(data.lessons)) throw new Error('د درسونو جوړښت سم نه دی');
+  list.replaceChildren();
+  data.lessons.forEach(lesson=>{
+   const card=document.createElement('details');
+   card.className='lesson';
+   const summary=document.createElement('summary');
+   summary.textContent=lesson.title || 'بې‌سرلیکه درس';
+   card.appendChild(summary);
+   const content=document.createElement('div');
+   content.className='lesson-content';
+   (lesson.sections||[]).forEach(section=>{
+    const heading=document.createElement('h3');
+    heading.textContent=section.heading||'';
+    content.appendChild(heading);
+    (section.paragraphs||[]).forEach(value=>{
+     const p=document.createElement('p');
+     p.textContent=value;
+     content.appendChild(p);
+    });
+    if(Array.isArray(section.items)){
+     const ul=document.createElement('ul');
+     section.items.forEach(value=>{
+      const li=document.createElement('li');
+      li.textContent=value;
+      ul.appendChild(li);
+     });
+     content.appendChild(ul);
+    }
+   });
+   card.appendChild(content);
+   list.appendChild(card);
+  });
+  status.textContent='ټول '+data.lessons.length+' درسونه په بریالیتوب ولوستل شول.';
+ }catch(error){
+  status.textContent='د درسونو په لوستلو کې ستونزه: '+error.message;
+ }
+}
+loadLessons();
+</script>
+</body>
+</html>
